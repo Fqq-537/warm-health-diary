@@ -1,3 +1,4 @@
+import { CycleCalendar } from '../components/DiaryInsights'
 import { useState } from 'react'
 import EmptyState from '../components/EmptyState'
 import { Icon } from '../components/Icons'
@@ -52,6 +53,7 @@ export default function CyclePage({ data, actions, notify }) {
         <section className="card cycle-care-card"><span className="eyebrow">给身体多一点照顾</span><h3>节食不是越少越好</h3><p>长期摄入不足、过量运动和较大心理压力，都可能影响正常周期。比起追求体重快速下降，规律饮食与充足休息更重要。</p><div className="care-tags"><span>规律三餐</span><span>充足睡眠</span><span>适度运动</span><span>关注感受</span></div><small>如果出现持续异常或明显不适，请及时咨询专业医生。</small></section>
       </div>
 
+      <CycleCalendar cycles={data.cycles} />
       <section className="card history-card">
         <div className="section-heading"><div><span className="eyebrow">周期历史</span><h3>过去的记录 <small>{data.cycles.length} 段</small></h3></div></div>
         {stats.sorted.length ? <div className="cycle-history">{stats.sorted.map((item, index) => {

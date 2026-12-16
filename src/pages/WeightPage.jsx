@@ -1,9 +1,10 @@
+import WeightGoal from '../components/WeightGoal'
 import { useMemo, useState } from 'react'
 import EmptyState from '../components/EmptyState'
 import TrendChart from '../components/TrendChart'
 import { Icon } from '../components/Icons'
 import { latestWeight, sortedWeights, uid } from '../lib/calculations'
-import { formatDate, todayISO } from '../lib/date'
+import { formatDate, shiftDate, todayISO } from '../lib/date'
 import { isPositiveNumber } from '../lib/validation'
 
 export default function WeightPage({ data, actions, notify }) {
@@ -11,7 +12,7 @@ export default function WeightPage({ data, actions, notify }) {
   const [editingId, setEditingId] = useState(null)
   const [range, setRange] = useState(7)
   const sorted = useMemo(() => sortedWeights(data.weights), [data.weights])
-  const visible = range === 'all' ? sorted : sorted.slice(-range)
+  const visible = range === 'all' ? sorted : sorted.filter(item => item.date >= shiftDate(todayISO(), 1 - range))
   const latest = latestWeight(data.weights)
   const previous = sorted.at(-2)
   const change = latest && previous ? (latest.weightKg - previous.weightKg).toFixed(1) : null
@@ -54,6 +55,8 @@ export default function WeightPage({ data, actions, notify }) {
         <div className="metric-difference"><span>较上次</span><strong>{change === null ? '—' : `${change > 0 ? '+' : ''}${change} kg`}</strong><p>单日变化不代表减脂效果</p></div>
       </section>
 
+      <WeightGoal latest={latest} />
+
       <div className="two-column-layout form-first-mobile">
         <section className="card form-card">
           <div className="section-heading"><div><span className="eyebrow">{editingId ? '编辑记录' : '新记录'}</span><h3>{editingId ? '修改体重' : '今天体重是多少？'}</h3></div><span className="round-icon peach"><Icon name="scale" /></span></div>
@@ -69,8 +72,8 @@ export default function WeightPage({ data, actions, notify }) {
         </section>
 
         <section className="card chart-card weight-chart-card">
-          <div className="section-heading chart-heading"><div><span className="eyebrow">身体趋势</span><h3>我的体重曲线</h3></div><div className="segmented-control">{[7, 30, 'all'].map((value) => <button key={value} className={range === value ? 'active' : ''} onClick={() => setRange(value)}>{value === 'all' ? '全部' : `${value} 次`}</button>)}</div></div>
-          {visible.length ? <TrendChart weights={visible} /> : <EmptyState icon="scale" title="曲线正在等你" text="添加体重记录后，这里会出现趋势图。" />}
+          <div className="section-heading chart-heading"><div><span className="eyebrow">身体趋势</span><h3>我的体重曲线</h3></div><div className="segmented-control">{[7, 30, 'all'].map((value) => <button key={value} aria-pressed={range === value} className={range === value ? 'active' : ''} onClick={() => setRange(value)}>{value === 'all' ? '全部' : `近 ${value} 天`}</button>)}</div></div>
+          {visible.length ? <TrendChart weights={visible} /> : <EmptyState icon="scale" title="此时间范围没有记录" text="添加记录或切换到更长的时间范围。" />}
         </section>
       </div>
 

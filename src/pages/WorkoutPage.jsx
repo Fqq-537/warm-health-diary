@@ -1,3 +1,4 @@
+import { WorkoutWeek } from '../components/DiaryInsights'
 import { useState } from 'react'
 import EmptyState from '../components/EmptyState'
 import { Icon } from '../components/Icons'
@@ -56,8 +57,9 @@ export default function WorkoutPage({ data, actions, notify }) {
         </section>
       </div>
 
+      <WorkoutWeek selectedDate={selectedDate} workouts={data.workouts} onSelect={setSelectedDate} />
       <section className="card workout-list-card">
-        <div className="workout-list-toolbar"><div className="date-stepper"><button onClick={() => setSelectedDate(shiftDate(selectedDate, -1))} aria-label="前一天"><Icon name="left" /></button><input aria-label="运动计划日期" type="date" value={selectedDate} onChange={(e) => setSelectedDate(e.target.value)} /><button onClick={() => setSelectedDate(shiftDate(selectedDate, 1))} aria-label="后一天"><Icon name="right" /></button></div><div className="segmented-control">{[['all', '全部'], ['aerobic', '有氧'], ['strength', '力量']].map(([value, label]) => <button key={value} className={filter === value ? 'active' : ''} onClick={() => setFilter(value)}>{label}</button>)}</div></div>
+        <div className="workout-list-toolbar"><div className="date-stepper"><button onClick={() => setSelectedDate(shiftDate(selectedDate, -1))} aria-label="前一天"><Icon name="left" /></button><input aria-label="运动计划日期" type="date" value={selectedDate} onChange={(e) => { if (e.target.value && e.target.value <= todayISO()) setSelectedDate(e.target.value) }} /><button onClick={() => setSelectedDate(shiftDate(selectedDate, 1))} aria-label="后一天"><Icon name="right" /></button></div><div className="segmented-control">{[['all', '全部'], ['aerobic', '有氧'], ['strength', '力量']].map(([value, label]) => <button key={value} className={filter === value ? 'active' : ''} onClick={() => setFilter(value)}>{label}</button>)}</div></div>
         {dayWorkouts.length ? <div className="workout-list">{dayWorkouts.map((item) => <article className={`workout-item ${item.completed ? 'is-complete' : ''}`} key={item.id}><span className={`workout-type-icon ${item.type}`}><Icon name={item.type === 'aerobic' ? 'flame' : 'dumbbell'} size={22} /></span><div className="workout-item-copy"><span>{item.type === 'aerobic' ? '有氧运动' : '力量训练'}</span><h4>{item.name}</h4><p>{item.type === 'aerobic' ? `${item.minutes} 分钟` : `${item.sets} 组 × 每组 ${item.reps} 次`}{item.completed ? ' · 已完成' : ''}</p></div><button className={item.completed ? 'complete-button completed' : 'complete-button'} onClick={() => actions.toggleWorkout(item.id)}><Icon name="check" size={17} />{item.completed ? '取消完成' : '完成打卡'}</button><button className="delete-icon-button" onClick={() => { if (window.confirm(`删除「${item.name}」计划吗？`)) actions.deleteWorkout(item.id) }} aria-label={`删除${item.name}`}><Icon name="trash" size={17} /></button></article>)}</div> : <EmptyState icon="dumbbell" title={allDay.length ? '这个分类下没有计划' : '这一天还没有运动计划'} text={allDay.length ? '切换分类查看其他运动。' : '可以添加轻松的活动，也可以安心休息。'} />}
       </section>
     </div>

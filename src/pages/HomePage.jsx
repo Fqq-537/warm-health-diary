@@ -1,3 +1,4 @@
+import { DailyRhythm } from '../components/DiaryInsights'
 import TipCarousel from '../components/TipCarousel'
 import TrendChart from '../components/TrendChart'
 import EmptyState from '../components/EmptyState'
@@ -17,7 +18,7 @@ export default function HomePage({ data, onNavigate }) {
   const summaries = [
     { page: 'weight', icon: 'scale', label: '最近体重', value: weight ? weight.weightKg : '—', unit: 'kg', note: weight ? `${formatDate(weight.date)} 记录` : '记录第一次体重', tone: 'peach' },
     { page: 'meals', icon: 'flame', label: '今日摄入', value: caloriesForDate(data.meals, today), unit: 'kcal', note: `${todayMeals.length} 条饮食记录`, tone: 'cream' },
-    { page: 'workout', icon: 'dumbbell', label: '今日运动', value: `${completed}/${todayWorkouts.length}`, unit: '项', note: completed ? '每一次活动都值得肯定' : '选择喜欢的方式动起来', tone: 'sage' },
+    { page: 'workout', icon: 'dumbbell', label: '今日运动', value: todayWorkouts.length ? `${completed}/${todayWorkouts.length}` : 0, unit: '项', note: completed ? '每一次活动都值得肯定' : '选择喜欢的方式动起来', tone: 'sage' },
     { page: 'cycle', icon: 'flower', label: '周期状态', value: cycle.current ? `第 ${cycle.currentDay} 天` : (data.cycles.length ? '已记录' : '未记录'), unit: '', note: cycle.average ? `平均间隔约 ${cycle.average} 天` : `${data.cycles.length} 段周期记录`, tone: 'rose' },
   ]
 
@@ -26,18 +27,26 @@ export default function HomePage({ data, onNavigate }) {
       <section className="home-hero">
         <div className="hero-copy">
           <span className="eyebrow">{formatDate(today, true)} · {greeting()}</span>
-          <h2>不追赶数字，<br /><em>只倾听身体。</em></h2>
-          <p>把每一次记录当作对自己的了解，<br className="desktop-only" />健康的生活，从温柔地关注自己开始。</p>
-          <button className="primary-button" onClick={() => onNavigate('weight')}>记录今天 <Icon name="arrow" size={18} /></button>
+          <h2>今天，<em>也好好照顾自己。</em></h2>
+          <div className="quick-log" role="group" aria-label="快速记录">
+            {summaries.map(({page, icon}) => (
+              <button key={page} onClick={() => onNavigate(page)}>
+                <Icon name={icon} size={17} />{{weight:'记体重', meals:'记饮食', workout:'记运动', cycle:'记周期'}[page]}
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="hero-art" aria-hidden="true">
-          <div className="art-orbit orbit-one" />
-          <div className="art-orbit orbit-two" />
-          <div className="art-center"><Icon name="flower" size={58} /></div>
-          <span className="art-note">BREATHE · EAT · MOVE · REST</span>
-        </div>
+        <svg className="valley" viewBox="0 0 600 260" aria-hidden="true">
+          <circle cx="390" cy="118" r="104" fill="#fff3d9"/><circle cx="390" cy="118" r="73" fill="#f6ae78"/>
+          <path fill="#e9ab91" d="M0 260Q150 74 310 151T600 123V260Z"/>
+          <path fill="#a6b69c" d="M70 260C280 250 374 66 600 108V260Z"/>
+          <path fill="#688878" d="M155 260Q310 162 434 192T600 142V260Z"/>
+          <path fill="#ffe5bc" d="M450 260Q290 223 427 184Q516 159 460 145Q542 157 446 190Q348 221 544 260Z"/>
+          <path fill="none" stroke="#785847" strokeWidth="3" strokeLinecap="round" d="M245 77q12 -2 20 9q3 -13 17 -16M296 47q9 0 14 6q2 -9 13 -11"/>
+        </svg>
       </section>
 
+      <DailyRhythm data={data} today={today} />
       <section className="summary-grid" aria-label="今日健康摘要">
         {summaries.map((item) => (
           <button className="summary-card" key={item.page} onClick={() => onNavigate(item.page)}>
@@ -49,12 +58,12 @@ export default function HomePage({ data, onNavigate }) {
         ))}
       </section>
 
-      <TipCarousel />
+
 
       <div className="home-grid">
         <section className="card chart-card">
           <div className="section-heading">
-            <div><span className="eyebrow">近 7 次记录</span><h3>体重的小趋势</h3></div>
+            <div><span className="eyebrow">近 7 次记录</span><h3>体重趋势</h3></div>
             <button className="text-button" onClick={() => onNavigate('weight')}>全部记录 <Icon name="right" size={15} /></button>
           </div>
           {recentWeights.length ? <TrendChart weights={recentWeights} /> : <EmptyState icon="scale" title="还没有体重记录" text="先记录一次，之后就能看到自己的趋势。" />}
@@ -82,6 +91,7 @@ export default function HomePage({ data, onNavigate }) {
           </div>
         </section>
       </div>
+      <TipCarousel />
     </div>
   )
 }

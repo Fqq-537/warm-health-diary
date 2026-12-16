@@ -10,7 +10,7 @@ const pageTitles = {
   data: ['数据管理', '你的记录，由你自己掌握'],
 }
 
-export default function AppHeader({ page, onData }) {
+export default function AppHeader({ page, onData, theme, onTheme }) {
   const [title, subtitle] = pageTitles[page] || pageTitles.home
   return (
     <header className="app-header">
@@ -19,9 +19,12 @@ export default function AppHeader({ page, onData }) {
         <p>{subtitle}</p>
         <h1>{title}</h1>
       </div>
+      <div className="header-actions">
+      <button className="icon-text-button theme-button" onClick={onTheme} aria-label="深色模式" aria-pressed={theme === 'dark'} title={theme === 'dark' ? '切换浅色模式' : '切换深色模式'}><Icon name={theme === 'dark' ? 'sun' : 'moon'} size={19} /></button>
       <button className="icon-text-button header-data-button" onClick={onData} aria-label="打开数据管理">
         <Icon name="database" size={19} /><span>数据</span>
       </button>
+      </div>
     </header>
   )
 }

@@ -1,3 +1,4 @@
+import { MealBreakdown } from '../components/DiaryInsights'
 import { useMemo, useState } from 'react'
 import EmptyState from '../components/EmptyState'
 import { Icon } from '../components/Icons'
@@ -63,11 +64,12 @@ export default function MealsPage({ data, actions, notify }) {
         <div><span>{formatDate(selectedDate)} · 饮食合计</span><strong>{caloriesForDate(data.meals, selectedDate)} <small>kcal</small></strong><p>共 {dayMeals.length} 条记录，热量为近似参考值</p></div>
         <div className="date-stepper">
           <button onClick={() => setSelectedDate(shiftDate(selectedDate, -1))} aria-label="前一天"><Icon name="left" /></button>
-          <input aria-label="饮食记录日期" type="date" value={selectedDate} max={todayISO()} onChange={(e) => setSelectedDate(e.target.value)} />
+          <input aria-label="饮食记录日期" type="date" value={selectedDate} max={todayISO()} onChange={(e) => { if (e.target.value && e.target.value <= todayISO()) setSelectedDate(e.target.value) }} />
           <button disabled={selectedDate >= todayISO()} onClick={() => setSelectedDate(shiftDate(selectedDate, 1))} aria-label="后一天"><Icon name="right" /></button>
         </div>
       </section>
 
+      <MealBreakdown meals={dayMeals} />
       <section className="card form-card meal-form-card">
         <div className="section-heading"><div><span className="eyebrow">搜索食物库</span><h3>今天吃了什么？</h3></div><button className="text-button" onClick={() => setShowCustom(!showCustom)}><Icon name="plus" size={16} />自定义食物</button></div>
         <div className="meal-type-tabs" role="tablist" aria-label="餐次">
