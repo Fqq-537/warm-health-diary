@@ -32,6 +32,7 @@ export default function App() {
   }
   const [page, setPage] = useState('home')
   const [toast, setToast] = useState('')
+  const [toastVisible, setToastVisible] = useState(false)
   const toastTimer = useRef(null)
   const { data, actions, storageWarning } = useHealthData()
 
@@ -41,8 +42,9 @@ export default function App() {
   }
   const notify = (message) => {
     setToast(message)
+    setToastVisible(true)
     window.clearTimeout(toastTimer.current)
-    toastTimer.current = window.setTimeout(() => setToast(''), 2600)
+    toastTimer.current = window.setTimeout(() => setToastVisible(false), 2600)
   }
 
   const shared = { data, actions, notify }
@@ -64,7 +66,7 @@ export default function App() {
         <main className="page-content"><div className="page-enter" key={page}>{pages[page] || pages.home}</div></main>
         <footer className="app-footer">暖暖健康日记 · 记录身体，也接纳自己 <span>健康信息仅供参考，不替代专业医疗建议</span></footer>
       </div>
-      <div className={`toast ${toast ? 'show' : ''}`} role="status"><Icon name="check" size={18} />{toast}</div>
+      <div className={`toast ${toastVisible ? 'show' : ''}`} role="status" aria-hidden={!toastVisible}><Icon name="check" size={18} /><span>{toast}</span></div>
     </div>
   )
 }

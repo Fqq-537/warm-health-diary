@@ -33,7 +33,7 @@ export default function CyclePage({ data, actions, notify }) {
   return (
     <div className="page-stack">
       <section className="cycle-hero">
-        <div className="cycle-hero-copy"><span className="eyebrow">我的身体节律</span><h2>{stats.current ? `经期第 ${stats.currentDay} 天` : '每一次记录，都更了解自己'}</h2><p>{stats.current ? `本次开始于 ${formatDate(stats.current.startDate)}，注意休息和保暖。` : '周期会受压力、作息与运动影响，偶尔波动并不需要自责。'}</p>{stats.current && <button className="light-button" onClick={endCurrent}>结束本次经期 <Icon name="check" size={17} /></button>}</div>
+        <div className="cycle-hero-copy"><span className="eyebrow">我的身体节律</span><h2>{stats.current ? `经期第 ${stats.currentDay} 天` : '每一次记录，都更了解自己'}</h2><p>{stats.current ? `本次开始于 ${formatDate(stats.current.startDate)}，注意休息和保暖。` : '周期会受压力、作息与运动影响，偶尔波动并不需要自责。'}</p>{stats.current && <button className="light-button" onClick={endCurrent}><Icon name="check" size={17} />结束本次经期</button>}</div>
         <div className="cycle-stats"><div><span>已记录</span><strong>{data.cycles.length}<small> 段</small></strong></div><div><span>平均间隔</span><strong>{stats.average || '—'}<small>{stats.average ? ' 天' : ''}</small></strong></div></div>
       </section>
 
@@ -45,7 +45,7 @@ export default function CyclePage({ data, actions, notify }) {
           <form className="stack-form" onSubmit={submit}>
             <div className="form-row two-fields"><label>开始日期<input type="date" max={todayISO()} value={form.startDate} onChange={(e) => setForm({ ...form, startDate: e.target.value })} required /></label><label>结束日期（选填）<input type="date" max={todayISO()} min={form.startDate} value={form.endDate} onChange={(e) => setForm({ ...form, endDate: e.target.value })} /></label></div>
             <label>身体感受或备注（选填）<textarea rows="3" maxLength="200" placeholder="如：腰腹有些不适，今天早点休息…" value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} /></label>
-            <button className="primary-button" type="submit">保存周期 <Icon name="check" size={17} /></button>
+            <div className="form-actions"><button className="primary-button" type="submit"><Icon name="check" size={17} />保存周期</button></div>
           </form>
           <p className="form-tip"><Icon name="info" size={15} />不填写结束日期即表示经期仍在进行中。</p>
         </section>

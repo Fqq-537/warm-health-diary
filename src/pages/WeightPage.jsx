@@ -66,7 +66,7 @@ export default function WeightPage({ data, actions, notify }) {
               <label>体重（kg）<div className="input-suffix"><input type="number" inputMode="decimal" min="1" max="300" step="0.1" placeholder="例如 55.8" value={form.weightKg} onChange={(e) => setForm({ ...form, weightKg: e.target.value })} required /><span>kg</span></div></label>
             </div>
             <label>此刻的感受（选填）<textarea rows="3" maxLength="200" placeholder="睡眠、状态或任何想记下的小事…" value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} /></label>
-            <div className="form-actions"><button className="primary-button" type="submit">{editingId ? '保存修改' : '记下体重'}<Icon name="check" size={17} /></button>{editingId && <button type="button" className="secondary-button" onClick={() => { setEditingId(null); setForm({ date: todayISO(), weightKg: '', note: '' }) }}>取消编辑</button>}</div>
+            <div className="form-actions"><button className="primary-button" type="submit"><Icon name="check" size={17} />{editingId ? '保存修改' : '记下体重'}</button>{editingId && <button type="button" className="secondary-button" onClick={() => { setEditingId(null); setForm({ date: todayISO(), weightKg: '', note: '' }) }}>取消编辑</button>}</div>
           </form>
           <p className="form-tip"><Icon name="sparkles" size={15} />建议在相近的时间、相似的状态下测量，更有助于观察趋势。</p>
         </section>

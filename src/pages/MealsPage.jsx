@@ -82,7 +82,7 @@ export default function MealsPage({ data, actions, notify }) {
           </div>
           <label>份量（克）<div className="input-suffix"><input type="number" min="1" max="10000" step="1" value={grams} onChange={(e) => setGrams(e.target.value)} placeholder="选择后自动填入" /><span>g</span></div></label>
           <div className="calorie-preview"><span>本次约</span><strong>{estimated}</strong><span>kcal</span></div>
-          <button className="primary-button" type="submit">加入{mealTypeNames[mealType]}<Icon name="plus" size={17} /></button>
+          <button className="primary-button" type="submit"><Icon name="plus" size={17} />加入{mealTypeNames[mealType]}</button>
         </form>
         {showCustom && <form className="custom-food-form" onSubmit={addCustomFood}><div><strong>添加自己的食物</strong><p>保存后可在搜索中反复使用。</p></div><label>名称<input value={custom.name} maxLength="40" onChange={(e) => setCustom({ ...custom, name: e.target.value })} placeholder="如：自制三明治" /></label><label>每100g热量<input type="number" min="1" max="2000" value={custom.kcalPer100g} onChange={(e) => setCustom({ ...custom, kcalPer100g: e.target.value })} placeholder="kcal" /></label><label>默认克数<input type="number" min="1" max="10000" value={custom.defaultGrams} onChange={(e) => setCustom({ ...custom, defaultGrams: e.target.value })} /></label><button className="secondary-button" type="submit">保存并选择</button></form>}
       </section>

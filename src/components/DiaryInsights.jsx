@@ -3,6 +3,55 @@ import { Icon } from './Icons'
 import { daysBetween, formatDate, formatShortDate, fromISO, shiftDate, todayISO, toLocalISO } from '../lib/date'
 import { mealCalories, mealTypeNames } from '../lib/calculations'
 
+export function RingGauge({ progress = 0, segments, color = 'var(--peach)', children, className = '' }) {
+  const size = 86
+  const stroke = 7.5
+  const radius = (size - stroke) / 2
+  const circumference = 2 * Math.PI * radius
+  const clamped = Math.max(0, Math.min(1, progress))
+
+  let offset = 0
+  return (
+    <div className={`diary-ring ${className}`.trim()} aria-hidden="true">
+      <svg viewBox={`0 0 ${size} ${size}`} className="ring-svg">
+        <circle className="ring-track" cx={size / 2} cy={size / 2} r={radius} strokeWidth={stroke} />
+        {segments ? (
+          segments.map((seg) => {
+            const dash = circumference * seg.fraction
+            const currentOffset = offset
+            offset += dash
+            return (
+              <circle
+                key={seg.label}
+                className="ring-arc"
+                cx={size / 2}
+                cy={size / 2}
+                r={radius}
+                strokeWidth={stroke}
+                stroke={seg.color}
+                strokeDasharray={`${dash} ${circumference}`}
+                strokeDashoffset={-currentOffset}
+              />
+            )
+          })
+        ) : clamped > 0 ? (
+          <circle
+            className="ring-arc"
+            cx={size / 2}
+            cy={size / 2}
+            r={radius}
+            strokeWidth={stroke}
+            stroke={color}
+            strokeLinecap="round"
+            strokeDasharray={`${circumference * clamped} ${circumference}`}
+          />
+        ) : null}
+      </svg>
+      <div className="ring-center">{children}</div>
+    </div>
+  )
+}
+
 export function DailyRhythm({ data, today }) {
   const dates = new Map()
   for (const [entries, key, type] of [[data.weights, 'date', '体重'], [data.meals, 'date', '饮食'], [data.workouts.filter(item => item.completed), 'date', '运动'], [data.cycles, 'startDate', '周期']]) {
@@ -17,25 +66,24 @@ export function DailyRhythm({ data, today }) {
   let cursor = dates.has(today) ? today : shiftDate(today, -1)
   while (dates.has(cursor)) { streak++; cursor = shiftDate(cursor, -1) }
   return <section className="card insight rhythm">
-    <div className="diary-ring" aria-hidden="true" style={{ '--sweep': `${logged.size * 90}deg` }}><strong>{logged.size}<small>/4</small></strong></div>
+    <RingGauge progress={logged.size / 4} color="var(--peach)">
+      <strong>{logged.size}<small>/4</small></strong>
+    </RingGauge>
     <div><span className="eyebrow">我的记录节奏</span><h3>今日已记录 {logged.size} 类</h3><p>{logged.size ? [...logged].join(' · ') : '从想记录的一项开始'}</p></div>
-    <div className="streak"><Icon name="flame" size={19} /><span>连续记录 <b key={streak} className="metric-pop">{streak}</b> 天</span></div>
+    <div className="streak"><Icon name="flame" size={18} /><span>连续记录 <b key={streak} className="metric-pop">{streak}</b> 天</span></div>
   </section>
 }
 
 export function MealBreakdown({ meals }) {
   const groups = Object.entries(mealTypeNames).map(([type, label], i) => ({ label, color: `var(--meal-${i})`, total: meals.filter(item => item.mealType === type).reduce((sum, item) => sum + mealCalories(item), 0) }))
   const total = groups.reduce((sum, item) => sum + item.total, 0)
-  let angle = 0
-  const stops = groups.filter(item => item.total > 0).map(item => {
-    const start = angle
-    angle += 360 * item.total / total
-    return `${item.color} ${start}deg ${angle}deg`
-  })
+  const segments = total > 0 ? groups.filter(item => item.total > 0).map(item => ({ ...item, fraction: item.total / total })) : []
   return <section className="card insight meal-insight">
-    <div className="diary-ring" aria-hidden="true" style={stops.length ? { background: `conic-gradient(${stops.join(',')})` } : undefined}><strong key={total} className="metric-pop">{total}<small> kcal</small></strong></div>
-    <div><span className="eyebrow">当日饮食</span><h3>餐次热量分布</h3><p>{total ? '仅按当日已记录食物计算' : '暂无可展示的热量分布'}</p></div>
-    <ul className="meal-legend">{groups.map(({label, color, total: kcal}) => <li key={label}><i style={{background: color}} />{label}<b>{kcal} kcal</b></li>)}</ul>
+    <RingGauge segments={segments}>
+      <strong key={total} className="metric-pop">{total}<small>kcal</small></strong>
+    </RingGauge>
+    <div className="meal-insight-copy"><span className="eyebrow">当日饮食</span><h3>餐次热量分布</h3><p>{total ? '仅按当日已记录食物计算' : '暂无可展示的热量分布'}</p></div>
+    <ul className="meal-legend">{groups.map(({label, color, total: kcal}) => <li key={label}><i style={{background: color}} /><span>{label}</span><b>{kcal} kcal</b></li>)}</ul>
   </section>
 }
 
@@ -43,7 +91,7 @@ const weekdays = ['一','二','三','四','五','六','日']
 export function WorkoutWeek({ selectedDate, workouts, onSelect }) {
   const day = selectedDate || todayISO()
   const start = shiftDate(day, -((fromISO(day).getDay() + 6) % 7))
-  return <section className="card insight calendar-card">
+  return <section className="card insight calendar-card workout-week-card">
     <div className="section-heading"><div><span className="eyebrow">{formatShortDate(start)}–{formatShortDate(shiftDate(start, 6))}</span><h3>周运动打卡</h3></div></div>
     <div className="calendar-grid">{weekdays.map((weekday, index) => {
       const date = shiftDate(start, index)

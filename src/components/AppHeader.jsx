@@ -2,7 +2,7 @@ import { Brand } from './AppNav'
 import { Icon } from './Icons'
 
 const pageTitles = {
-  home: ['今天，也照顾自己', '你的健康概览'],
+  home: ['今日概览', '你的健康日记'],
   weight: ['体重记录', '看见趋势，不被数字定义'],
   meals: ['饮食记录', '好好吃饭，了解每一份摄入'],
   workout: ['运动计划', '有氧与力量，找到可持续的节奏'],

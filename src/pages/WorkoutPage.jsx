@@ -1,4 +1,4 @@
-import { WorkoutWeek } from '../components/DiaryInsights'
+import { RingGauge, WorkoutWeek } from '../components/DiaryInsights'
 import { useState } from 'react'
 import EmptyState from '../components/EmptyState'
 import { Icon } from '../components/Icons'
@@ -35,7 +35,9 @@ export default function WorkoutPage({ data, actions, notify }) {
     <div className="page-stack">
       <section className="metric-banner workout-banner">
         <div><span>{formatDate(selectedDate)} · 完成进度</span><strong>{completeCount}<small> / {allDay.length} 项</small></strong><p>{allDay.length ? '完成不是目标，感受身体的活力才是' : '今天还没有运动安排，休息也是计划的一部分'}</p></div>
-        <div className="progress-ring" style={{ '--progress': allDay.length ? `${completeCount / allDay.length * 360}deg` : '0deg' }}><span>{allDay.length ? Math.round(completeCount / allDay.length * 100) : 0}%</span></div>
+        <RingGauge progress={allDay.length ? completeCount / allDay.length : 0} color="var(--sage)" className="banner-ring">
+          <strong>{allDay.length ? Math.round(completeCount / allDay.length * 100) : 0}<small>%</small></strong>
+        </RingGauge>
       </section>
 
       <div className="two-column-layout workout-layout">
@@ -45,7 +47,7 @@ export default function WorkoutPage({ data, actions, notify }) {
             <div className="form-row two-fields"><label>计划日期<input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} required /></label><label>运动类型<select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })}><option value="aerobic">有氧运动</option><option value="strength">力量训练</option></select></label></div>
             <label>动作或运动名称<input maxLength="40" placeholder={form.type === 'aerobic' ? '如：快走、骑车、游泳' : '如：深蹲、臀桥、平板支撑'} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
             {form.type === 'aerobic' ? <label>计划时长（分钟）<input type="number" min="1" max="600" value={form.minutes} onChange={(e) => setForm({ ...form, minutes: e.target.value })} /></label> : <div className="form-row two-fields"><label>组数<input type="number" min="1" max="100" value={form.sets} onChange={(e) => setForm({ ...form, sets: e.target.value })} /></label><label>每组次数<input type="number" min="1" max="1000" value={form.reps} onChange={(e) => setForm({ ...form, reps: e.target.value })} /></label></div>}
-            <button className="primary-button" type="submit">加入计划 <Icon name="plus" size={17} /></button>
+            <div className="form-actions"><button className="primary-button" type="submit"><Icon name="plus" size={17} />加入计划</button></div>
           </form>
         </section>
 
