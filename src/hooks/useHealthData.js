@@ -1,7 +1,7 @@
 import { useEffect, useReducer, useState } from 'react'
 import { createEmptyData } from '../data/emptyData'
 import { createSampleData } from '../data/sampleData'
-import { loadStoredData, saveData } from '../lib/storage'
+import { loadStoredData, saveData, WEIGHT_GOAL_KEY } from '../lib/storage'
 
 function withMeta(data, changes) {
   return { ...data, ...changes, meta: { ...data.meta, updatedAt: new Date().toISOString() } }
@@ -47,6 +47,7 @@ function reducer(data, action) {
     case 'LOAD_SAMPLE':
       return createSampleData()
     case 'CLEAR_DATA':
+      try { localStorage.removeItem(WEIGHT_GOAL_KEY) } catch { /* Ignore storage errors. */ }
       return createEmptyData()
     default:
       return data

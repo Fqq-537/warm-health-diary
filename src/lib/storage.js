@@ -2,15 +2,23 @@ import { createEmptyData } from '../data/emptyData'
 import { todayISO } from './date'
 import { validateImportedData } from './validation'
 
-export const STORAGE_KEY = 'warm-health-diary:v2'
-const LEGACY_STORAGE_KEY = 'warm-health-diary:v1'
+export const STORAGE_KEY = 'warm-health-diary:v3'
+const LEGACY_STORAGE_KEYS = ['warm-health-diary:v1', 'warm-health-diary:v2']
+export const WEIGHT_GOAL_KEY = 'warm-health-diary:weight-goal'
 
 export function loadStoredData() {
   try {
-    // 旧版本自动预填过演示数据，升级时一并移除。
-    localStorage.removeItem(LEGACY_STORAGE_KEY)
+    // 清理旧版本残留的演示/缓存数据，确保打开后从空白清零状态开始。
+    const hadLegacy = LEGACY_STORAGE_KEYS.some((key) => {
+      const exists = localStorage.getItem(key) !== null
+      localStorage.removeItem(key)
+      return exists
+    })
     const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return { data: createEmptyData(), notice: '' }
+    if (!raw) {
+      if (hadLegacy) localStorage.removeItem(WEIGHT_GOAL_KEY)
+      return { data: createEmptyData(), notice: '' }
+    }
     const parsed = JSON.parse(raw)
     const error = validateImportedData(parsed)
     if (error) {
