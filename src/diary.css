@@ -189,4 +189,29 @@
 [data-theme="dark"] .workout-week-card .calendar-grid button[aria-pressed="true"] { border-color: var(--sage); box-shadow: 0 0 0 2px rgba(156, 179, 146, .25); }
 [data-theme="dark"] :focus-visible { outline-color: #a4c9b4; }
 [data-theme="dark"] input[type="date"] { color-scheme: dark; }
+/* Entry gender selection gate */
+.gender-gate { min-height: 100vh; padding: 24px 16px 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+.gender-gate-top { position: absolute; top: 20px; right: 24px; }
+.gender-gate-top .theme-button { min-width: 42px; min-height: 42px; padding: 0; justify-content: center; }
+.gender-gate-card { width: min(560px, 100%); padding: clamp(26px, 4.5vw, 40px); text-align: center; }
+.gender-gate-brand { display: flex; justify-content: center; margin-bottom: 24px; }
+.gender-gate-brand .brand > span:last-child { text-align: left; }
+.gender-gate-card h1 { margin-top: 6px; font-size: clamp(22px, 3vw, 28px); font-weight: 650; }
+.gender-gate-desc { margin: 10px auto 0; max-width: 420px; color: var(--muted); font-size: var(--text-sm); line-height: 1.65; }
+.gender-options { margin-top: 26px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.gender-option { padding: 22px 18px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; border: 1.5px solid var(--border); border-radius: var(--radius-md); background: var(--surface-subtle); transition: transform .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease; }
+.gender-option strong { font-size: 16px; font-weight: 650; color: var(--ink); }
+.gender-option > span:last-child { color: var(--muted); font-size: var(--text-xs); line-height: 1.6; }
+.gender-option:hover { transform: translateY(-2px); background: var(--surface); box-shadow: var(--shadow); }
+.gender-option.female:hover { border-color: var(--peach); }
+.gender-option.male:hover { border-color: var(--sage-dark); }
+.gender-gate-note { margin-top: 22px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: var(--muted); font-size: var(--text-xs); }
+
+@media (max-width: 560px) {
+  .gender-options { grid-template-columns: 1fr; }
+  .gender-gate-top { top: 14px; right: 16px; }
+}
+
+[data-theme="dark"] .gender-option { background: var(--surface-subtle); border-color: var(--border); }
+[data-theme="dark"] .gender-option:hover { background: var(--surface-elevated); }
 [data-theme="dark"] .recharts-tooltip-item { color: var(--ink) !important; }

@@ -52,9 +52,16 @@ export function RingGauge({ progress = 0, segments, color = 'var(--peach)', chil
   )
 }
 
-export function DailyRhythm({ data, today }) {
+export function DailyRhythm({ data, today, showCycle = true }) {
   const dates = new Map()
-  for (const [entries, key, type] of [[data.weights, 'date', '体重'], [data.meals, 'date', '饮食'], [data.workouts.filter(item => item.completed), 'date', '运动'], [data.cycles, 'startDate', '周期']]) {
+  const categories = [
+    [data.weights, 'date', '体重'],
+    [data.meals, 'date', '饮食'],
+    [data.workouts.filter(item => item.completed), 'date', '运动'],
+    ...(showCycle ? [[data.cycles, 'startDate', '周期']] : []),
+  ]
+  const totalTypes = categories.length
+  for (const [entries, key, type] of categories) {
     for (const item of entries) {
       const day = item[key]
       if (!dates.has(day)) dates.set(day, new Set())
@@ -66,8 +73,8 @@ export function DailyRhythm({ data, today }) {
   let cursor = dates.has(today) ? today : shiftDate(today, -1)
   while (dates.has(cursor)) { streak++; cursor = shiftDate(cursor, -1) }
   return <section className="card insight rhythm">
-    <RingGauge progress={logged.size / 4} color="var(--peach)">
-      <strong>{logged.size}<small>/4</small></strong>
+    <RingGauge progress={logged.size / totalTypes} color="var(--peach)">
+      <strong>{logged.size}<small>/{totalTypes}</small></strong>
     </RingGauge>
     <div><span className="eyebrow">我的记录节奏</span><h3>今日已记录 {logged.size} 类</h3><p>{logged.size ? [...logged].join(' · ') : '从想记录的一项开始'}</p></div>
     <div className="streak"><Icon name="flame" size={18} /><span>连续记录 <b key={streak} className="metric-pop">{streak}</b> 天</span></div>

@@ -17,14 +17,15 @@ export function Brand() {
   )
 }
 
-export default function AppNav({ page, onNavigate, onData }) {
+export default function AppNav({ page, onNavigate, onData, showCycle = true }) {
+  const items = showCycle ? navigation : navigation.filter((item) => item.id !== 'cycle')
   return (
     <>
       <aside className="sidebar">
         <Brand />
         <p className="brand-note">认真生活，也温柔待己。</p>
         <nav className="side-nav" aria-label="主导航">
-          {navigation.map((item) => (
+          {items.map((item) => (
             <button key={item.id} className={page === item.id ? 'active' : ''} onClick={() => onNavigate(item.id)}>
               <Icon name={item.icon} /><span>{item.label}</span>
             </button>
@@ -37,8 +38,8 @@ export default function AppNav({ page, onNavigate, onData }) {
           <p>数据仅保存在当前浏览器</p>
         </div>
       </aside>
-      <nav className="bottom-nav" aria-label="移动端主导航">
-        {navigation.map((item) => (
+      <nav className="bottom-nav" style={{ '--nav-cols': items.length }} aria-label="移动端主导航">
+        {items.map((item) => (
           <button key={item.id} className={page === item.id ? 'active' : ''} onClick={() => onNavigate(item.id)} aria-current={page === item.id ? 'page' : undefined}>
             <Icon name={item.icon} size={22} /><span>{item.label}</span>
           </button>
